@@ -1,0 +1,7 @@
+{# Jinja2 template — OSPF routing #}
+router ospf {{ ospf.process_id }}
+{% if ospf.router_id %} router-id {{ ospf.router_id }}
+{% endif -%}
+{% for network, wildcard, area in ospf.networks %} network {{ network }} {{ wildcard }} area {{ area }}
+{% endfor -%}
+!

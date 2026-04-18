@@ -1,0 +1,56 @@
+{# Jinja2 template — Cisco IOS switch base configuration #}
+!
+! Generated IOS Switch Configuration
+!
+hostname {{ hostname }}
+!
+{% if enable_secret -%}
+enable secret {{ enable_secret }}
+!
+{% endif -%}
+{% if domain_name -%}
+ip domain-name {{ domain_name }}
+{% endif -%}
+{% for dns in dns_servers -%}
+ip name-server {{ dns }}
+{% endfor -%}
+{% if domain_name or dns_servers -%}
+!
+{% endif -%}
+{% if banner_motd -%}
+banner motd #{{ banner_motd }}#
+!
+{% endif -%}
+{% if vlans -%}
+{% include 'vlan.j2' %}
+{% endif -%}
+{% for iface in interfaces -%}
+interface {{ iface.name }}
+{% if iface.description %} description {{ iface.description }}
+{% endif -%}
+{% if iface.ip_address and iface.subnet_mask %} ip address {{ iface.ip_address }} {{ iface.subnet_mask }}
+{% endif -%}
+{% if iface.switchport_mode %} switchport mode {{ iface.switchport_mode }}
+{% if iface.switchport_mode == 'access' and iface.vlan is not none %} switchport access vlan {{ iface.vlan }}
+{% endif -%}
+{% if iface.switchport_mode == 'trunk' -%}
+{% if iface.native_vlan is not none %} switchport trunk native vlan {{ iface.native_vlan }}
+{% endif -%}
+{% if iface.allowed_vlans %} switchport trunk allowed vlan {{ iface.allowed_vlans | join(',') }}
+{% endif -%}
+{% endif -%}
+{% endif -%}
+{% if iface.speed %} speed {{ iface.speed }}
+{% endif -%}
+{% if iface.duplex %} duplex {{ iface.duplex }}
+{% endif -%}
+{% if iface.shutdown %} shutdown
+{% else %} no shutdown
+{% endif -%}
+!
+{% endfor -%}
+{% for acl in acls -%}
+{% include 'acl.j2' %}
+{% endfor -%}
+!
+end

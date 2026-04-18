@@ -1,0 +1,8 @@
+{# Jinja2 template — VLAN database #}
+{% for vlan in vlans -%}
+vlan {{ vlan.vlan_id }}
+ name {{ vlan.name }}
+{% if vlan.description %} description {{ vlan.description }}
+{% endif -%}
+!
+{% endfor -%}

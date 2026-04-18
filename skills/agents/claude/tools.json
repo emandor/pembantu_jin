@@ -1,0 +1,306 @@
+[
+  {
+    "name": "generate_pkt_topology",
+    "description": "Create a Cisco Packet Tracer topology with devices, links, and automatic layout positioning.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Topology name."
+        },
+        "description": {
+          "type": "string",
+          "description": "Free-text description of the topology."
+        },
+        "devices": {
+          "type": "array",
+          "description": "List of devices to place in the topology.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["Router", "Switch", "PC", "Laptop", "Server", "Hub", "Cloud", "Wireless"],
+                "description": "Device type."
+              },
+              "model": {
+                "type": "string",
+                "description": "Device model (e.g. 2911, 2960-24TT, PC)."
+              },
+              "name": {
+                "type": "string",
+                "description": "Unique device name."
+              }
+            },
+            "required": ["type", "model", "name"]
+          }
+        },
+        "links": {
+          "type": "array",
+          "description": "Connections between devices.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from_device": { "type": "string" },
+              "from_port": { "type": "string" },
+              "to_device": { "type": "string" },
+              "to_port": { "type": "string" }
+            },
+            "required": ["from_device", "from_port", "to_device", "to_port"]
+          }
+        },
+        "layout": {
+          "type": "string",
+          "enum": ["star", "linear", "hierarchical", "mesh", "grid"],
+          "description": "Layout algorithm for device positioning."
+        }
+      },
+      "required": ["name", "devices", "links", "layout"]
+    }
+  },
+  {
+    "name": "generate_ios_config",
+    "description": "Generate Cisco IOS CLI configuration for a router or switch.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "hostname": {
+          "type": "string",
+          "description": "Device hostname."
+        },
+        "device_type": {
+          "type": "string",
+          "enum": ["router", "switch"],
+          "description": "Type of device."
+        },
+        "enable_secret": {
+          "type": "string",
+          "description": "Enable secret password."
+        },
+        "interfaces": {
+          "type": "array",
+          "description": "Interface configurations.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string", "description": "Interface name (e.g. GigabitEthernet0/0)." },
+              "ip_address": { "type": "string" },
+              "subnet_mask": { "type": "string" },
+              "description": { "type": "string" },
+              "shutdown": { "type": "boolean" },
+              "switchport_mode": { "type": "string", "enum": ["access", "trunk"] },
+              "vlan": { "type": "integer" }
+            },
+            "required": ["name"]
+          }
+        },
+        "ospf": {
+          "type": "object",
+          "description": "OSPF configuration.",
+          "properties": {
+            "process_id": { "type": "integer" },
+            "router_id": { "type": "string" },
+            "networks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "network": { "type": "string" },
+                  "wildcard": { "type": "string" },
+                  "area": { "type": "integer" }
+                },
+                "required": ["network", "wildcard", "area"]
+              }
+            }
+          },
+          "required": ["process_id"]
+        },
+        "static_routes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "destination": { "type": "string" },
+              "mask": { "type": "string" },
+              "next_hop": { "type": "string" }
+            },
+            "required": ["destination", "mask"]
+          }
+        }
+      },
+      "required": ["hostname", "device_type"]
+    }
+  },
+  {
+    "name": "calculate_subnet",
+    "description": "Get complete subnet information for a CIDR network including usable range, netmask, and host counts.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "network": {
+          "type": "string",
+          "description": "Network in CIDR notation (e.g. 192.168.1.0/24)."
+        },
+        "split_prefix": {
+          "type": "integer",
+          "description": "If provided, split the network into subnets with this prefix length."
+        }
+      },
+      "required": ["network"]
+    }
+  },
+  {
+    "name": "vlsm_allocate",
+    "description": "Allocate variable-length subnets from a parent network based on host requirements.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "network": {
+          "type": "string",
+          "description": "Parent network in CIDR notation (e.g. 10.0.0.0/16)."
+        },
+        "allocations": {
+          "type": "array",
+          "description": "List of subnet requirements with names and host counts.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string", "description": "Subnet name/label." },
+              "hosts": { "type": "integer", "description": "Required number of usable hosts." }
+            },
+            "required": ["name", "hosts"]
+          }
+        }
+      },
+      "required": ["network", "allocations"]
+    }
+  },
+  {
+    "name": "troubleshoot_network",
+    "description": "Diagnose network issues using symptom matching, OSI-layer checklists, and targeted diagnostic commands.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "symptoms": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of observed symptoms (e.g. 'ping fails', 'slow', 'ospf neighbor')."
+        },
+        "layer": {
+          "type": "integer",
+          "enum": [1, 2, 3, 4],
+          "description": "OSI layer to focus troubleshooting on (1=Physical, 2=DataLink, 3=Network, 4=Transport)."
+        },
+        "category": {
+          "type": "string",
+          "description": "Checklist category filter (e.g. ospf, vlan, trunk, acl, nat, dns)."
+        },
+        "connectivity_test": {
+          "type": "object",
+          "description": "Generate connectivity diagnostic commands between two IPs.",
+          "properties": {
+            "source": { "type": "string" },
+            "destination": { "type": "string" }
+          },
+          "required": ["source", "destination"]
+        }
+      }
+    }
+  },
+  {
+    "name": "generate_documentation",
+    "description": "Generate network documentation: topology overviews, IP addressing plans, or operational runbooks.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "doc_type": {
+          "type": "string",
+          "enum": ["topology", "ip_plan", "runbook"],
+          "description": "Type of documentation to generate."
+        },
+        "topology": {
+          "type": "object",
+          "description": "Required when doc_type is 'topology'.",
+          "properties": {
+            "name": { "type": "string" },
+            "description": { "type": "string" },
+            "devices": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string" },
+                  "type": { "type": "string" },
+                  "model": { "type": "string" }
+                }
+              }
+            },
+            "links": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "from_device": { "type": "string" },
+                  "from_port": { "type": "string" },
+                  "to_device": { "type": "string" },
+                  "to_port": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "ip_plan": {
+          "type": "object",
+          "description": "Required when doc_type is 'ip_plan'.",
+          "properties": {
+            "network_name": { "type": "string" },
+            "assignments": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "device": { "type": "string" },
+                  "interface": { "type": "string" },
+                  "ip_address": { "type": "string" },
+                  "subnet_mask": { "type": "string" },
+                  "description": { "type": "string" },
+                  "vlan": { "type": "integer" }
+                },
+                "required": ["device", "interface", "ip_address", "subnet_mask"]
+              }
+            }
+          }
+        },
+        "runbook": {
+          "type": "object",
+          "description": "Required when doc_type is 'runbook'.",
+          "properties": {
+            "title": { "type": "string" },
+            "template": {
+              "type": "string",
+              "enum": ["initial_router_setup", "vlan_configuration", "ospf_setup", "backup_config"],
+              "description": "Use a pre-built template instead of custom steps."
+            },
+            "author": { "type": "string" },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "step_number": { "type": "integer" },
+                  "title": { "type": "string" },
+                  "commands": { "type": "array", "items": { "type": "string" } },
+                  "expected_output": { "type": "string" },
+                  "notes": { "type": "string" }
+                },
+                "required": ["step_number", "title"]
+              }
+            }
+          }
+        }
+      },
+      "required": ["doc_type"]
+    }
+  }
+]

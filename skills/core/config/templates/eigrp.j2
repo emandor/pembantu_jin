@@ -1,0 +1,7 @@
+{# Jinja2 template — EIGRP routing #}
+router eigrp {{ eigrp.as_number }}
+{% for network in eigrp.networks %} network {{ network }}
+{% endfor -%}
+{% if not eigrp.auto_summary %} no auto-summary
+{% endif -%}
+!

@@ -1,0 +1,21 @@
+{# Jinja2 template — Access Control Lists #}
+{% if acl.acl_type == 'standard' -%}
+{% for entry in acl.entries -%}
+access-list {{ acl.number_or_name }} {{ entry.action }} {{ entry.source }}{% if entry.source_wildcard %} {{ entry.source_wildcard }}{% endif %}
+
+{% endfor -%}
+{% else -%}
+{% set is_named = acl.number_or_name is string and not acl.number_or_name | string | regex_search('^\d+$') -%}
+{% if is_named -%}
+ip access-list extended {{ acl.number_or_name }}
+{% for entry in acl.entries %} {{ entry.action }} {{ entry.protocol }} {{ entry.source }}{% if entry.source_wildcard %} {{ entry.source_wildcard }}{% endif %}{% if entry.destination %} {{ entry.destination }}{% endif %}{% if entry.dest_wildcard %} {{ entry.dest_wildcard }}{% endif %}{% if entry.port %} eq {{ entry.port }}{% endif %}
+
+{% endfor -%}
+{% else -%}
+{% for entry in acl.entries -%}
+access-list {{ acl.number_or_name }} {{ entry.action }} {{ entry.protocol }} {{ entry.source }}{% if entry.source_wildcard %} {{ entry.source_wildcard }}{% endif %}{% if entry.destination %} {{ entry.destination }}{% endif %}{% if entry.dest_wildcard %} {{ entry.dest_wildcard }}{% endif %}{% if entry.port %} eq {{ entry.port }}{% endif %}
+
+{% endfor -%}
+{% endif -%}
+{% endif -%}
+!

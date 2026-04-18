@@ -1,0 +1,41 @@
+{
+  "name": "Three-Tier Enterprise",
+  "description": "3-tier hierarchical network with 2 core routers, 2 distribution switches, 4 access switches, and 8 PCs",
+  "topology_type": "hierarchical",
+  "devices": [
+    {"type": "Router", "model": "2911", "name": "CR1"},
+    {"type": "Router", "model": "2911", "name": "CR2"},
+    {"type": "Switch", "model": "3560-24PS", "name": "DSW1"},
+    {"type": "Switch", "model": "3560-24PS", "name": "DSW2"},
+    {"type": "Switch", "model": "2960-24TT", "name": "ASW1"},
+    {"type": "Switch", "model": "2960-24TT", "name": "ASW2"},
+    {"type": "Switch", "model": "2960-24TT", "name": "ASW3"},
+    {"type": "Switch", "model": "2960-24TT", "name": "ASW4"},
+    {"type": "PC", "model": "PC", "name": "PC1"},
+    {"type": "PC", "model": "PC", "name": "PC2"},
+    {"type": "PC", "model": "PC", "name": "PC3"},
+    {"type": "PC", "model": "PC", "name": "PC4"},
+    {"type": "PC", "model": "PC", "name": "PC5"},
+    {"type": "PC", "model": "PC", "name": "PC6"},
+    {"type": "PC", "model": "PC", "name": "PC7"},
+    {"type": "PC", "model": "PC", "name": "PC8"}
+  ],
+  "links": [
+    {"from_device": "CR1", "from_port": "GigabitEthernet0/0", "to_device": "DSW1", "to_port": "GigabitEthernet0/1"},
+    {"from_device": "CR1", "from_port": "GigabitEthernet0/1", "to_device": "DSW2", "to_port": "GigabitEthernet0/1"},
+    {"from_device": "CR2", "from_port": "GigabitEthernet0/0", "to_device": "DSW1", "to_port": "GigabitEthernet0/2"},
+    {"from_device": "CR2", "from_port": "GigabitEthernet0/1", "to_device": "DSW2", "to_port": "GigabitEthernet0/2"},
+    {"from_device": "DSW1", "from_port": "GigabitEthernet0/3", "to_device": "ASW1", "to_port": "GigabitEthernet0/1"},
+    {"from_device": "DSW1", "from_port": "GigabitEthernet0/4", "to_device": "ASW2", "to_port": "GigabitEthernet0/1"},
+    {"from_device": "DSW2", "from_port": "GigabitEthernet0/3", "to_device": "ASW3", "to_port": "GigabitEthernet0/1"},
+    {"from_device": "DSW2", "from_port": "GigabitEthernet0/4", "to_device": "ASW4", "to_port": "GigabitEthernet0/1"},
+    {"from_device": "PC1", "from_port": "FastEthernet0", "to_device": "ASW1", "to_port": "FastEthernet0/1"},
+    {"from_device": "PC2", "from_port": "FastEthernet0", "to_device": "ASW1", "to_port": "FastEthernet0/2"},
+    {"from_device": "PC3", "from_port": "FastEthernet0", "to_device": "ASW2", "to_port": "FastEthernet0/1"},
+    {"from_device": "PC4", "from_port": "FastEthernet0", "to_device": "ASW2", "to_port": "FastEthernet0/2"},
+    {"from_device": "PC5", "from_port": "FastEthernet0", "to_device": "ASW3", "to_port": "FastEthernet0/1"},
+    {"from_device": "PC6", "from_port": "FastEthernet0", "to_device": "ASW3", "to_port": "FastEthernet0/2"},
+    {"from_device": "PC7", "from_port": "FastEthernet0", "to_device": "ASW4", "to_port": "FastEthernet0/1"},
+    {"from_device": "PC8", "from_port": "FastEthernet0", "to_device": "ASW4", "to_port": "FastEthernet0/2"}
+  ]
+}

@@ -1,0 +1,56 @@
+{# Jinja2 template — Cisco IOS router base configuration #}
+!
+! Generated IOS Router Configuration
+!
+hostname {{ hostname }}
+!
+{% if enable_secret -%}
+enable secret {{ enable_secret }}
+!
+{% endif -%}
+{% if domain_name -%}
+ip domain-name {{ domain_name }}
+{% endif -%}
+{% for dns in dns_servers -%}
+ip name-server {{ dns }}
+{% endfor -%}
+{% if domain_name or dns_servers -%}
+!
+{% endif -%}
+{% if banner_motd -%}
+banner motd #{{ banner_motd }}#
+!
+{% endif -%}
+{% for iface in interfaces -%}
+interface {{ iface.name }}
+{% if iface.description %} description {{ iface.description }}
+{% endif -%}
+{% if iface.ip_address and iface.subnet_mask %} ip address {{ iface.ip_address }} {{ iface.subnet_mask }}
+{% endif -%}
+{% if iface.speed %} speed {{ iface.speed }}
+{% endif -%}
+{% if iface.duplex %} duplex {{ iface.duplex }}
+{% endif -%}
+{% if iface.shutdown %} shutdown
+{% else %} no shutdown
+{% endif -%}
+!
+{% endfor -%}
+{% if ospf -%}
+{% include 'ospf.j2' %}
+{% endif -%}
+{% if eigrp -%}
+{% include 'eigrp.j2' %}
+{% endif -%}
+{% for route in static_routes -%}
+ip route {{ route.destination }} {{ route.mask }}{% if route.next_hop %} {{ route.next_hop }}{% endif %}{% if route.exit_interface %} {{ route.exit_interface }}{% endif %}{% if route.admin_distance is not none %} {{ route.admin_distance }}{% endif %}
+
+{% endfor -%}
+{% if static_routes -%}
+!
+{% endif -%}
+{% for acl in acls -%}
+{% include 'acl.j2' %}
+{% endfor -%}
+!
+end

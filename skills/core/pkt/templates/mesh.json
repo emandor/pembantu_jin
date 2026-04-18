@@ -1,0 +1,19 @@
+{
+  "name": "Full Mesh Routers",
+  "description": "4 routers fully interconnected via GigabitEthernet for redundancy and routing demos",
+  "topology_type": "mesh",
+  "devices": [
+    {"type": "Router", "model": "2911", "name": "R1"},
+    {"type": "Router", "model": "2911", "name": "R2"},
+    {"type": "Router", "model": "2911", "name": "R3"},
+    {"type": "Router", "model": "2911", "name": "R4"}
+  ],
+  "links": [
+    {"from_device": "R1", "from_port": "GigabitEthernet0/0", "to_device": "R2", "to_port": "GigabitEthernet0/0"},
+    {"from_device": "R1", "from_port": "GigabitEthernet0/1", "to_device": "R3", "to_port": "GigabitEthernet0/1"},
+    {"from_device": "R1", "from_port": "GigabitEthernet0/2", "to_device": "R4", "to_port": "GigabitEthernet0/2"},
+    {"from_device": "R2", "from_port": "GigabitEthernet0/1", "to_device": "R3", "to_port": "GigabitEthernet0/0"},
+    {"from_device": "R2", "from_port": "GigabitEthernet0/2", "to_device": "R4", "to_port": "GigabitEthernet0/0"},
+    {"from_device": "R3", "from_port": "GigabitEthernet0/2", "to_device": "R4", "to_port": "GigabitEthernet0/1"}
+  ]
+}

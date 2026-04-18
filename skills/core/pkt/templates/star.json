@@ -1,0 +1,18 @@
+{
+  "name": "Star LAN",
+  "description": "Small LAN demo with a central switch and 4 PCs in a star topology",
+  "topology_type": "star",
+  "devices": [
+    {"type": "Switch", "model": "2960-24TT", "name": "SW1"},
+    {"type": "PC", "model": "PC", "name": "PC1"},
+    {"type": "PC", "model": "PC", "name": "PC2"},
+    {"type": "PC", "model": "PC", "name": "PC3"},
+    {"type": "PC", "model": "PC", "name": "PC4"}
+  ],
+  "links": [
+    {"from_device": "PC1", "from_port": "FastEthernet0", "to_device": "SW1", "to_port": "FastEthernet0/1"},
+    {"from_device": "PC2", "from_port": "FastEthernet0", "to_device": "SW1", "to_port": "FastEthernet0/2"},
+    {"from_device": "PC3", "from_port": "FastEthernet0", "to_device": "SW1", "to_port": "FastEthernet0/3"},
+    {"from_device": "PC4", "from_port": "FastEthernet0", "to_device": "SW1", "to_port": "FastEthernet0/4"}
+  ]
+}
